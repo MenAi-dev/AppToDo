@@ -635,10 +635,12 @@ body.change-style .wrap, body.change-style .nav, body.change-style .modal{animat
 .marque-accueil{display:flex; align-items:center;}
 .logo-accueil{width:44px; height:44px;}
 /* One UI : logo en haut à gauche, face aux boutons ; le grand titre reste en bas, avec moins de vide au-dessus */
-html[data-style="oneui"] header{padding-top:clamp(76px, 13vh, 124px);}
-html[data-style="oneui"] .marque-accueil{position:absolute; top:4px; left:8px;}
+/* Logo et boutons descendus de quelques pixels : ils ne collent plus au bord haut du téléphone et se rapprochent du titre */
+html[data-style="oneui"] header{padding-top:calc(env(safe-area-inset-top, 0px) + clamp(104px, 15vh, 140px));}
+html[data-style="oneui"] .marque-accueil{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 34px); left:8px;}
+html[data-style="oneui"] .header-actions{top:calc(env(safe-area-inset-top, 0px) + 34px);}
 /* Apple : ligne 1 = logo … boutons ; ligne 2 = date + titre */
-html[data-style="apple"] header{flex-wrap:wrap; align-items:center; row-gap:16px;}
+html[data-style="apple"] header{flex-wrap:wrap; align-items:center; row-gap:14px; padding-top:calc(env(safe-area-inset-top, 0px) + 22px);}
 html[data-style="apple"] .header-actions{margin-left:auto;}
 html[data-style="apple"] .entete-txt{order:3; flex-basis:100%;}
 @media (prefers-reduced-motion: reduce){ .logo-accueil, .logo-accueil::after{animation:none;} }
