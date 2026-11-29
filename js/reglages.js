@@ -2,14 +2,17 @@
 // marge d'estimation, vibrations, ajout rapide, objectif, données, application.
 // Tout est mémorisé sur l'appareil (clé « todoTheme »). js/precoce.js (dans <head>) pose déjà le thème avant l'affichage.
 const THEME_CLE = 'todoTheme';
-const VERSION_APP = 'v48';
+const VERSION_APP = 'v49';
 const MARGES = [20, 30, 50];
 const heureValide = h => typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 // Couleurs système d'Apple (la valeur exacte, claire ou sombre, est dans css/ios.css) : [clé, nom, aperçu]
 const COULEURS = [
   ['indigo','Indigo','#5E5CE6'], ['bleu','Bleu','#0A84FF'], ['violet','Violet','#BF5AF2'], ['rose','Rose','#FF375F'],
   ['rouge','Rouge','#FF453A'], ['orange','Orange','#FF9F0A'], ['vert','Vert','#30D158'], ['menthe','Menthe','#63E6E2'],
-  ['sarcelle','Sarcelle','#40C8E0'], ['cyan','Cyan','#64D2FF'], ['marron','Marron','#AC8E68']
+  ['sarcelle','Sarcelle','#40C8E0'], ['cyan','Cyan','#64D2FF'], ['marron','Marron','#AC8E68'],
+  // Couleurs du logo « Tâches » (dégradé bleu nuit #101130 → #343550) : elles teintent aussi le fond (css/ios.css)
+  ['logo-nuit','Bleu nuit · logo','#8A8EE6','logo'], ['logo-pervenche','Pervenche','#8FA4FF','logo'], ['logo-lavande','Lavande','#B3A9F5','logo'],
+  ['logo-ardoise','Ardoise','#9EA1CC','logo'], ['logo-brume','Brume','#C3C6E6','logo']
 ];
 const reglagesTheme = { style:'oneui', mode:'sombre', couleur:'indigo', texte:'normal', prenom:'', vibrations:true, ajoutRapide:false, debut:'08:00', fin:'17:00', marge:30, pomodoro:25,
   plan:'classique', planPerso:{ g:3, m:6, p:10 }, alarme:'reveil', ambiance:'aucune', liens:[] };
@@ -89,7 +92,8 @@ function appliquerTheme(){
   if($('couleurNom')) $('couleurNom').textContent = nom ? nom[1] : '';
   if(reglagesTheme.texte === 'grand') r.dataset.texte = 'grand'; else delete r.dataset.texte;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.content = clair ? '#F2F2F7' : '#000000';
+  const teinteLogo = reglagesTheme.couleur.startsWith('logo-'); // fond teinté du bleu nuit du logo
+  if(meta) meta.content = teinteLogo ? (clair ? '#EEEEF6' : '#0A0B1A') : (clair ? '#F2F2F7' : '#000000');
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === reglagesTheme.mode)));
   document.querySelectorAll('[data-texte]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.texte === reglagesTheme.texte)));
   document.querySelectorAll('[data-marge]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.marge) === reglagesTheme.marge)));
@@ -176,13 +180,15 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') fermerPresent
 
 (function(){
   // Pastilles de couleur
-  $('couleurs').innerHTML = COULEURS.map(([k, n, c]) => `<button type="button" class="couleur" data-couleur-choix="${k}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
-  $('couleurs').addEventListener('click', e => {
+  const pastille = ([k, n, c, logo]) => `<button type="button" class="couleur${logo ? ' couleur-logo' : ''}" data-couleur-choix="${k}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`;
+  $('couleurs').innerHTML = COULEURS.filter(c => !c[3]).map(pastille).join('');
+  $('couleursLogo').innerHTML = COULEURS.filter(c => c[3]).map(pastille).join('');
+  ['couleurs', 'couleursLogo'].forEach(id => $(id).addEventListener('click', e => {
     const b = e.target.closest('[data-couleur-choix]');
     if(!b) return;
     reglagesTheme.couleur = b.dataset.couleurChoix;
     enregistrerTheme(); appliquerTheme(); vibrer(6);
-  });
+  }));
 
   $('btnReglages').addEventListener('click', ouvrirReglages);
   $('reglagesFermer').addEventListener('click', fermerReglages);

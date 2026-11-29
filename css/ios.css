@@ -739,3 +739,27 @@ body[data-vue="capture"] .fab{display:none;} /* le champ « Une idée… » suff
 .plan-perso[hidden]{display:none;}
 .plan-perso label{display:flex; flex-direction:column; gap:6px; font-size:0.8rem; color:var(--gris);}
 .plan-perso input{width:100%; box-sizing:border-box; padding:12px; border-radius:12px; border:0; background:var(--remplissage); color:var(--encre); font:inherit; font-size:1.1rem; text-align:center;}
+
+/* ---------- Couleurs du logo « Tâches » (dégradé bleu nuit #101130 → #343550) ----------
+   5 nuances de bleu nuit : claires en mode sombre pour rester lisibles, profondes en mode clair. */
+:root[data-theme="sombre"][data-couleur="logo-nuit"]{--brut:#8A8EE6;}       :root[data-theme="clair"][data-couleur="logo-nuit"]{--brut:#2E3068;}
+:root[data-theme="sombre"][data-couleur="logo-pervenche"]{--brut:#8FA4FF;}  :root[data-theme="clair"][data-couleur="logo-pervenche"]{--brut:#3F56C9;}
+:root[data-theme="sombre"][data-couleur="logo-lavande"]{--brut:#B3A9F5;}    :root[data-theme="clair"][data-couleur="logo-lavande"]{--brut:#6A5FD0;}
+:root[data-theme="sombre"][data-couleur="logo-ardoise"]{--brut:#9EA1CC;}    :root[data-theme="clair"][data-couleur="logo-ardoise"]{--brut:#4F5180;}
+:root[data-theme="sombre"][data-couleur="logo-brume"]{--brut:#C3C6E6;}      :root[data-theme="clair"][data-couleur="logo-brume"]{--brut:#5D6085;}
+/* Couleurs pâles en sombre : texte foncé sur les aplats */
+:root[data-theme="sombre"][data-couleur="logo-lavande"], :root[data-theme="sombre"][data-couleur="logo-brume"],
+:root[data-theme="sombre"][data-couleur="logo-ardoise"]{--sur-indigo:#101130;}
+
+/* Fond teinté du bleu nuit du logo (One UI et Apple) */
+:root[data-theme="sombre"][data-couleur^="logo-"]{
+  --papier:#0A0B1A; --noir:#0A0B1A; --carte:#14152B; --carte-2:#1D1E38; --carte-3:#282A47;
+  --champ:#1D1E38; --fond-feuille:#14152B; --separateur:rgba(170,175,255,0.10); --filet:rgba(170,175,255,0.14);
+}
+:root[data-theme="clair"][data-couleur^="logo-"]{
+  --papier:#EEEEF6; --noir:#EEEEF6; --carte:#FCFCFF; --carte-2:#E6E6F1; --carte-3:#DADAEA;
+  --champ:#E8E8F2; --fond-feuille:#F6F6FB; --separateur:rgba(16,17,48,0.08);
+}
+
+/* Pastilles : les couleurs du logo portent le bleu nuit du logo en coin */
+.couleur.couleur-logo{background:linear-gradient(135deg, var(--c) 0 55%, #222340 55% 100%) !important;}
