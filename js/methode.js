@@ -5,7 +5,13 @@
 //  - Listes : capture, jour, semaine, plus tard. Les tâches avancent seules le jour venu ; une tâche du jour non faite
 //    est reportée au lendemain et son compteur de reports augmente (au 3e report, on se pose la question).
 
+// Places du plan du jour : réglables dans les Réglages (1-3-5 classique, 3-6-10 terrain, ou personnalisé)
 const PLACES = { grande:1, moyenne:3, petite:5 };
+const PLANS = { classique:{ g:1, m:3, p:5 }, terrain:{ g:3, m:6, p:10 } };
+const nomPlan = () => `${PLACES.grande}-${PLACES.moyenne}-${PLACES.petite}`;
+function appliquerPlan(plan){
+  PLACES.grande = plan.g; PLACES.moyenne = plan.m; PLACES.petite = plan.p;
+}
 const LIB_TAILLE = { grande:'Grande tâche', moyenne:'Tâches moyennes', petite:'Petites tâches' };
 const AIDE_TAILLE = { grande:'1 h 30 à 3 h', moyenne:'30 à 60 min', petite:'5 à 15 min' };
 const LIB_PRIO = { A:'Grave si non faite', B:'Conséquences légères', C:'Si le temps le permet' };
@@ -110,7 +116,10 @@ const ICONES = {
   etiquette:'<path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
   plume:'<path d="M20 4c-8 0-14 6-14 14v2"/><path d="M20 4c0 8-6 12-12 12"/>',
   alerte:'<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>',
-  chevron:'<path d="M9 5l7 7-7 7"/>'
+  chevron:'<path d="M9 5l7 7-7 7"/>',
+  soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  boite:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/>',
+  poubelle:'<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'
 };
 const ic = (nom, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nom]}</svg>`;
 
@@ -150,8 +159,8 @@ function htmlFigure135(p, sansCarte){
   }).join('');
   const nDansPlan = TAILLES.reduce((s, tl) => s + plan[tl].faites.length + plan[tl].afaire.length, 0);
   const nFaites = TAILLES.reduce((s, tl) => s + plan[tl].faites.length, 0);
-  const corps = `<div class="carte-tete"><div class="micro">1 · 3 · 5</div><div class="compte"><b>${nFaites}</b>/${nDansPlan || 0}</div></div>${lignes}`;
-  return sansCarte ? corps : `<section class="carte f135" aria-label="Règle 1-3-5">${corps}</section>`;
+  const corps = `<div class="carte-tete"><div class="micro">${PLACES.grande} · ${PLACES.moyenne} · ${PLACES.petite}</div><div class="compte"><b>${nFaites}</b>/${nDansPlan || 0}</div></div>${lignes}`;
+  return sansCarte ? corps : `<section class="carte f135" aria-label="Plan du jour ${nomPlan()}">${corps}</section>`;
 }
 function htmlJauge(p, sansCarte){
   const { jour } = p;
@@ -218,7 +227,7 @@ function htmlJourHaut(){
 function htmlJourListe(){
   const { plan, horsPlan, jour } = planDuJour();
   if(!jour.length){
-    return `<div class="vide"><b>Journée vide</b>1 grande, 3 moyennes, 5 petites.</div>
+    return `<div class="vide"><b>Journée vide</b>${PLACES.grande} grande${PLACES.grande > 1 ? 's' : ''}, ${PLACES.moyenne} moyennes, ${PLACES.petite} petites.</div>
       <button class="bloc-pres" type="button" data-act="presentation">
         <span class="bloc-pres-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
         <span class="bloc-pres-txt"><b>Découvrir Tâches</b><small>Vidéo de présentation · 57 s</small></span>
@@ -227,14 +236,18 @@ function htmlJourListe(){
   }
   const section = (titre, liste, action, cls, focus) => liste.length ? `<section class="groupe ${cls || ''}"><div class="groupe-titre"><span>${titre}</span><span class="groupe-nb">${liste.length}</span></div>
     <div class="groupe-liste">${liste.map(t => htmlLigne(t, action, focus)).join('')}</div></section>` : '';
-  const faitesAuj = jour.filter(t => t.fait && t.taille !== 'grande');
+  // La grenouille (1re grande tâche) est en haut de l'accueil ; avec un plan à plusieurs grandes, les autres ont leur section
+  const g = plan.grande.faites[0] || plan.grande.afaire[0];
+  const autresGrandes = plan.grande.afaire.filter(t => t !== g);
+  const faitesAuj = jour.filter(t => t.fait && t !== g);
   if(versionMinimale()){
-    const restantes = [...plan.moyenne.afaire, ...plan.petite.afaire, ...horsPlan].sort((a, b) => ORDRE_PRIO[a.priorite] - ORDRE_PRIO[b.priorite]);
+    const restantes = [...autresGrandes, ...plan.moyenne.afaire, ...plan.petite.afaire, ...horsPlan].sort((a, b) => ORDRE_PRIO[a.priorite] - ORDRE_PRIO[b.priorite]);
     const essentiel = restantes.slice(0, plan.grande.afaire.length ? 2 : 3);
     return section('L\'essentiel', essentiel, null, '', true)
       + section('Fait', faitesAuj, null, 'faites-auj');
   }
-  return section('Moyennes', plan.moyenne.afaire, null, '', true)
+  return section('Grandes', autresGrandes, null, '', true)
+    + section('Moyennes', plan.moyenne.afaire, null, '', true)
     + section('Petites', plan.petite.afaire, null, '', true)
     + section('Hors plan', horsPlan, { act:'vers-semaine', label:'Semaine' }, 'hors-plan')
     + section('Fait', faitesAuj, null, 'faites-auj');

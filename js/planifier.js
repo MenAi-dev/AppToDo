@@ -41,7 +41,7 @@ function htmlPlanifier(){
 }
 
 // ---------- Le rituel du soir : 5 étapes, 10 minutes ----------
-const ETAPES = [['Relire', 'ce qui est fait'], ['Reporter', 'ce qui reste'], ['Choisir', 'la grande tâche'], ['Écrire', 'la liste 1-3-5'], ['Fermer', 'noter, ranger']];
+const ETAPES = [['Relire', 'ce qui est fait'], ['Reporter', 'ce qui reste'], ['Choisir', 'la grande tâche'], ['Écrire', 'le plan du jour'], ['Fermer', 'noter, ranger']];
 
 function htmlRituel(){
   const fait = localStorage.getItem('todoRituel') === auj();

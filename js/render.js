@@ -168,6 +168,8 @@ function rendre(){
 
   // Blocs propres à l'accueil
   $('jourHaut').hidden = $('formAjout').hidden = !accueil;
+  $('carteHorloge').hidden = !accueil || termesRecherche().length > 0;
+  if(accueil && typeof majJournee === 'function') majJournee();
   $('courbe').hidden = !(accueil || filtre === 'bilan');
   $('filtresCat').hidden = true;
 

@@ -17,16 +17,26 @@ function capturer(texte){
 
 function htmlCapture(){
   const items = enCapture();
+  // Âge de l'idée : « à l'instant », « il y a 3 h », « il y a 2 j »
+  const age = ts => { const m = Math.floor((Date.now() - ts) / 60000);
+    return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${Math.floor(m / 1440)} j`; };
+  // Chaque idée : toucher le texte ouvre la fiche ; à droite, un rangement en un geste (aujourd'hui / semaine / plus tard)
   const lignes = items.map(t => `<div class="capture-ligne" data-id="${t.id}">
-      <span class="capture-puce"></span><span class="capture-titre">${echapper(t.titre)}</span>
-      <button class="capture-x" type="button" data-act="suppr-capture" aria-label="Supprimer">✕</button></div>`).join('');
+      <button class="capture-corps" type="button" data-act="fiche"><span class="capture-titre">${echapper(t.titre)}</span><span class="capture-age">${age(t.creeLe)}</span></button>
+      <div class="capture-actions">
+        <button type="button" data-act="vers-jour" aria-label="Aujourd'hui" title="Aujourd'hui">${ic('soleil')}</button>
+        <button type="button" data-act="vers-semaine" aria-label="Cette semaine" title="Cette semaine">${ic('calendrier')}</button>
+        <button type="button" data-act="vers-plustard" aria-label="Plus tard" title="Plus tard">${ic('boite')}</button>
+        <button type="button" class="capture-x" data-act="suppr-capture" aria-label="Supprimer" title="Supprimer">${ic('poubelle')}</button>
+      </div></div>`).join('');
   return `<form class="capture-form" id="formCapture" autocomplete="off">
       <input id="inputCapture" type="text" maxlength="140" placeholder="Une idée…" enterkeyhint="send" aria-label="Noter une idée">
       <button type="submit" class="btn-plus" aria-label="Noter">+</button>
     </form>
     ${items.length ? `
       <button class="btn-tri" type="button" data-act="trier"><span class="btn-tri-n">${items.length}</span><span><b>Trier</b></span><span class="fleche">→</span></button>
-      <section class="groupe"><div class="groupe-titre"><span>À trier</span><span class="groupe-nb">${items.length}</span></div><div class="groupe-liste capture-liste">${lignes}</div></section>`
+      <section class="groupe"><div class="groupe-titre"><span>À trier</span><span class="groupe-nb">${items.length}</span></div><div class="groupe-liste capture-liste">${lignes}</div>
+      <div class="capture-legende">${ic('soleil')} Aujourd'hui · ${ic('calendrier')} Semaine · ${ic('boite')} Plus tard</div></section>`
       : `<div class="vide"><b>Tête vide</b>Note tout ce qui te passe par la tête.</div>`}`;
 }
 

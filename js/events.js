@@ -118,7 +118,7 @@ function enregistrerNouvelle(brut){
   } else {
     if(filtre !== 'afaire') basculerFiltre('afaire'); else rendre();
     const horsPlan = planDuJour().horsPlan.some(x => x.id === t.id);
-    toast(horsPlan ? 'Ajoutée hors plan : le 1-3-5 est plein' : 'Tâche ajoutée', horsPlan ? 'alerte' : 'succes',
+    toast(horsPlan ? `Ajoutée hors plan : le plan ${nomPlan()} est plein` : 'Tâche ajoutée', horsPlan ? 'alerte' : 'succes',
       horsPlan ? { label:'Vers la semaine', fn:()=>{ const x = taches.find(y => y.id === t.id); if(x) deplacer(x, 'semaine'); } } : null);
   }
 }
@@ -174,6 +174,7 @@ document.querySelector('.wrap').addEventListener('click', e=>{
   if(act === 'rituel'){ sousPlan = 'rituel'; basculerFiltre('planifier'); return; }
   if(act === 'revue'){ sousPlan = 'semaine'; basculerFiltre('planifier'); return; }
   if(act === 'focus'){ const ft = el.closest('[data-id]'); if(ft) ouvrirFocus(ft.dataset.id); return; }
+  if(act === 'fiche'){ const ft = taches.find(x => x.id === el.closest('[data-id]').dataset.id); if(ft) ouvrirEdition(ft); return; }
   if(act === 'suppr-capture'){ supprimerTache(el.closest('[data-id]').dataset.id); return; }
   if(act === 'vers-jour' || act === 'vers-semaine' || act === 'vers-plustard'){
     const lt = taches.find(x => x.id === el.closest('[data-id]').dataset.id);

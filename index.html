@@ -27,6 +27,9 @@
 
   <!-- En-tête éditorial : micro-date, grand numéro d'index, titre -->
   <header>
+    <div class="marque-accueil">
+      <span class="logo-accueil" role="img" aria-label="Tâches"><img src="icons/icon-192.png" alt="" width="48" height="48"></span>
+    </div>
     <div class="entete-txt">
       <p class="micro"><i class="carre"></i><span id="dateJour"></span></p>
       <div class="index" id="indexVue" aria-hidden="true">01</div>
@@ -48,6 +51,26 @@
   </div>
 
   <div class="bandeau-rappels" id="bandeauRappels" hidden></div>
+
+  <!-- Accueil : l'horloge et l'avancement de la journée de travail (js/horloge.js) -->
+  <section class="carte-horloge" id="carteHorloge">
+    <div class="horloge" id="horloge" role="timer" aria-label="Heure">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="h-cadran" cx="50" cy="50" r="47"/>
+        <g class="h-reperes" id="horlogeReperes"></g>
+        <line class="h-heure" id="hHeure" x1="50" y1="54" x2="50" y2="28"/>
+        <line class="h-minute" id="hMinute" x1="50" y1="56" x2="50" y2="14"/>
+        <g class="h-seconde" id="hSeconde"><line x1="50" y1="62" x2="50" y2="10"/><circle cx="50" cy="10" r="2.6"/></g>
+        <circle class="h-centre" cx="50" cy="50" r="3.4"/>
+      </svg>
+    </div>
+    <div class="ch-infos">
+      <div class="ch-heure" id="horlogeNum"></div>
+      <div class="ch-etat" id="horlogeEtat"></div>
+      <div class="ch-barre" aria-hidden="true"><i id="horlogeBarre"></i></div>
+      <div class="ch-bornes"><span id="horlogeDebut"></span><span id="horlogeFin"></span></div>
+    </div>
+  </section>
 
   <!-- Accueil : grenouille, figure 1-3-5, jauge 60/40 -->
   <div id="jourHaut"></div>
@@ -221,6 +244,24 @@
     <div class="focus-cycles" id="focusCycles"></div>
     <div class="focus-reel" id="focusReel"></div>
     <div class="loi" id="focusLoi"></div>
+    <button type="button" class="alarme-stop" id="focusAlarmeStop" data-focus="alarme" hidden>⏰ Arrêter l'alarme</button>
+    <!-- Ambiance pendant le travail : musique ou récitation du Coran (YouTube) ou un fichier du téléphone -->
+    <div class="ambiance">
+      <div class="ambiance-ligne">
+        <span class="ambiance-ic" aria-hidden="true">🎧</span>
+        <select id="ambianceChoix" aria-label="Ambiance sonore"></select>
+        <button type="button" class="ambiance-btn" id="ambianceLancer">Écouter</button>
+      </div>
+      <form class="lien-ajout" id="ambianceAjout" autocomplete="off" hidden>
+        <input id="ambianceNom" type="text" maxlength="40" placeholder="Nom (ex. Sourate Yasin)" aria-label="Nom du lien">
+        <input id="ambianceUrl" type="url" inputmode="url" placeholder="Lien YouTube (Partager → Copier le lien)" aria-label="Lien YouTube">
+        <div class="lien-ajout-btns"><button type="button" class="lien-discret" id="ambianceAnnuler">Annuler</button><button type="submit" class="ambiance-btn">Enregistrer</button></div>
+      </form>
+      <input type="file" id="ambianceFichier" accept="audio/*" hidden>
+      <audio id="ambianceAudio" loop preload="none"></audio>
+      <div class="ambiance-aide" id="ambianceAide"></div>
+      <button type="button" class="lien-discret ambiance-suppr" id="ambianceSuppr" hidden>Supprimer ce lien</button>
+    </div>
     <div class="focus-actions">
       <button type="button" class="btn-valider grand" data-focus="lecture" id="focusLecture">Démarrer</button>
       <div class="focus-secondaires">
@@ -256,6 +297,19 @@
       <input id="prefPrenom" type="text" maxlength="30" placeholder="Ton prénom (facultatif)" autocomplete="off" aria-label="Prénom">
     </div>
 
+    <div class="reglage-titre">Plan du jour</div>
+    <div class="seg seg-3" role="group" aria-label="Taille du plan du jour">
+      <button type="button" data-plan="classique">Classique<small>1-3-5</small></button>
+      <button type="button" data-plan="terrain">Terrain<small>3-6-10</small></button>
+      <button type="button" data-plan="perso">Perso<small>à régler</small></button>
+    </div>
+    <div class="plan-perso" id="planPerso" hidden>
+      <label><span>Grandes</span><input id="planPersoG" type="number" min="1" max="5" inputmode="numeric"></label>
+      <label><span>Moyennes</span><input id="planPersoM" type="number" min="1" max="10" inputmode="numeric"></label>
+      <label><span>Petites</span><input id="planPersoP" type="number" min="1" max="15" inputmode="numeric"></label>
+    </div>
+    <div class="aide">Classique : la règle d'origine, pour un travail de concentration. Terrain : plus de tâches courtes, pour les journées d'entreprise chargées.</div>
+
     <div class="reglage-titre">Journée de travail · règle 60/40</div>
     <div class="heures">
       <label><span>Début</span><input id="prefDebut" type="time"></label>
@@ -274,6 +328,21 @@
       <button type="button" data-pomodoro="25">25 min · pause 5</button>
       <button type="button" data-pomodoro="50">50 min · pause 10</button>
     </div>
+    <div class="theme-titre">Alarme de fin de Pomodoro</div>
+    <div class="seg seg-3" role="group" aria-label="Alarme">
+      <button type="button" data-alarme="reveil">Réveil</button>
+      <button type="button" data-alarme="carillon">Carillon</button>
+      <button type="button" data-alarme="aucune">Aucune</button>
+    </div>
+    <button type="button" class="lien-discret" id="btnTesterAlarme">Écouter l'alarme</button>
+
+    <div class="theme-titre">Mes liens YouTube · ambiance du Focus</div>
+    <div class="liens-yt" id="liensYt"></div>
+    <form class="lien-ajout" id="reglageLienAjout" autocomplete="off">
+      <input id="reglageLienNom" type="text" maxlength="40" placeholder="Nom (ex. Ma playlist travail)" aria-label="Nom du lien">
+      <input id="reglageLienUrl" type="url" inputmode="url" placeholder="Lien YouTube" aria-label="Lien YouTube">
+      <div class="lien-ajout-btns"><button type="submit" class="ambiance-btn">Ajouter le lien</button></div>
+    </form>
 
     <div class="reglage-titre">Apparence</div>
     <div class="theme-titre">Style</div>
@@ -411,9 +480,11 @@
 <script src="js/reglages.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/planifier.js"></script>
+<script src="js/son.js"></script>
 <script src="js/focus.js"></script>
 <script src="js/securite.js"></script>
 <script src="js/app.js"></script>
 <script src="js/accueil.js"></script>
+<script src="js/horloge.js"></script>
 </body>
 </html>

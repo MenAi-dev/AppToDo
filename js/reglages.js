@@ -1,8 +1,8 @@
-// Réglages : apparence (papier / sombre / auto, taille du texte), prénom, journée de travail (règle 60/40),
+﻿// Réglages : apparence (papier / sombre / auto, taille du texte), prénom, journée de travail (règle 60/40),
 // marge d'estimation, vibrations, ajout rapide, objectif, données, application.
 // Tout est mémorisé sur l'appareil (clé « todoTheme »). js/precoce.js (dans <head>) pose déjà le thème avant l'affichage.
 const THEME_CLE = 'todoTheme';
-const VERSION_APP = 'v43';
+const VERSION_APP = 'v46';
 const MARGES = [20, 30, 50];
 const heureValide = h => typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 // Couleurs système d'Apple (la valeur exacte, claire ou sombre, est dans css/ios.css) : [clé, nom, aperçu]
@@ -11,7 +11,26 @@ const COULEURS = [
   ['rouge','Rouge','#FF453A'], ['orange','Orange','#FF9F0A'], ['vert','Vert','#30D158'], ['menthe','Menthe','#63E6E2'],
   ['sarcelle','Sarcelle','#40C8E0'], ['cyan','Cyan','#64D2FF'], ['marron','Marron','#AC8E68']
 ];
-const reglagesTheme = { style:'oneui', mode:'sombre', couleur:'indigo', texte:'normal', prenom:'', vibrations:true, ajoutRapide:false, debut:'08:00', fin:'17:00', marge:30, pomodoro:25 };
+const reglagesTheme = { style:'oneui', mode:'sombre', couleur:'indigo', texte:'normal', prenom:'', vibrations:true, ajoutRapide:false, debut:'08:00', fin:'17:00', marge:30, pomodoro:25,
+  plan:'classique', planPerso:{ g:3, m:6, p:10 }, alarme:'reveil', ambiance:'aucune', liens:[] };
+const MAX_LIENS = 30;
+// Mes liens YouTube : [{ id, nom, url }] ; l'ancien lien unique (ambianceLien) devient le premier de la liste
+function nettoyerLiens(t){
+  let liste = Array.isArray(t.liens) ? t.liens : (lienYoutube(t.ambianceLien) ? [{ id:'l1', nom:'Mon lien', url:t.ambianceLien }] : []);
+  const vus = new Set();
+  return liste.filter(l => l && lienYoutube(l.url)).map((l, i) => {
+    let id = typeof l.id === 'string' && /^[a-z0-9]{1,20}$/.test(l.id) && !vus.has(l.id) ? l.id : 'l' + Date.now().toString(36) + i;
+    vus.add(id);
+    const nom = typeof l.nom === 'string' && l.nom.trim() ? l.nom.replace(/\s+/g, ' ').trim().slice(0, 40) : `Lien ${i + 1}`;
+    return { id, nom, url:l.url.trim().slice(0, 300) };
+  }).slice(0, MAX_LIENS);
+}
+// Lien YouTube accepté pour l'ambiance personnalisée (youtube.com, m.youtube.com, music.youtube.com, youtu.be)
+const lienYoutube = u => typeof u === 'string' && /^https:\/\/((www|m|music)\.)?(youtube\.com|youtu\.be)\//i.test(u.trim());
+// Plan du jour : nombre de grandes / moyennes / petites tâches (bornes du mode personnalisé)
+const BORNES_PLAN = { g:[1, 5], m:[1, 10], p:[1, 15] };
+const entierBorne = (v, [a, b], defaut) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : defaut; };
+const planActif = () => reglagesTheme.plan === 'perso' ? reglagesTheme.planPerso : PLANS[reglagesTheme.plan];
 
 // Accepte n'importe quoi (stockage modifié, fichier de sauvegarde…) et corrige les valeurs invalides
 function nettoyerReglages(t){
@@ -27,11 +46,18 @@ function nettoyerReglages(t){
     ajoutRapide: t.ajoutRapide === true, // false par défaut : la fiche complète s'ouvre à chaque ajout
     debut, fin,
     marge: MARGES.includes(t.marge) ? t.marge : 30,
-    pomodoro: t.pomodoro === 50 ? 50 : 25 // minutes de travail du mode Focus (25/5 ou 50/10)
+    pomodoro: t.pomodoro === 50 ? 50 : 25, // minutes de travail du mode Focus (25/5 ou 50/10)
+    plan: ['classique', 'terrain', 'perso'].includes(t.plan) ? t.plan : 'classique',
+    planPerso: (pp => ({ g:entierBorne(pp.g, BORNES_PLAN.g, 3), m:entierBorne(pp.m, BORNES_PLAN.m, 6), p:entierBorne(pp.p, BORNES_PLAN.p, 10) }))(t.planPerso || {}),
+    alarme: ['reveil', 'carillon', 'aucune'].includes(t.alarme) ? t.alarme : 'reveil',
+    ambiance: t.ambiance === 'lien' && !Array.isArray(t.liens) && lienYoutube(t.ambianceLien) ? 'lien-l1' // ancien format
+      : typeof t.ambiance === 'string' && /^[a-z0-9-]{1,30}$/.test(t.ambiance) ? t.ambiance : 'aucune',
+    liens: nettoyerLiens(t)
   };
 }
 function chargerTheme(){
   try{ Object.assign(reglagesTheme, nettoyerReglages(JSON.parse(localStorage.getItem(THEME_CLE) || '{}'))); }catch(_){}
+  appliquerPlan(planActif()); // avant le premier affichage
 }
 function themeClair(){
   return reglagesTheme.mode === 'clair' || (reglagesTheme.mode === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
@@ -68,12 +94,19 @@ function appliquerTheme(){
   document.querySelectorAll('[data-texte]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.texte === reglagesTheme.texte)));
   document.querySelectorAll('[data-marge]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.marge) === reglagesTheme.marge)));
   document.querySelectorAll('[data-pomodoro]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.pomodoro) === reglagesTheme.pomodoro)));
+  document.querySelectorAll('[data-alarme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.alarme === reglagesTheme.alarme)));
+  // Plan du jour (1-3-5, 3-6-10 ou personnalisé)
+  appliquerPlan(planActif());
+  document.querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plan === reglagesTheme.plan)));
+  if($('planPerso')) $('planPerso').hidden = reglagesTheme.plan !== 'perso';
+  ['g', 'm', 'p'].forEach(k => { const el = $('planPerso' + k.toUpperCase()); if(el && document.activeElement !== el) el.value = reglagesTheme.planPerso[k]; });
   const pn = $('prefPrenom');
   if(pn && document.activeElement !== pn) pn.value = reglagesTheme.prenom;
   $('prefDebut').value = reglagesTheme.debut;
   $('prefFin').value = reglagesTheme.fin;
   $('prefVibrations').checked = reglagesTheme.vibrations;
   $('prefAjoutRapide').checked = reglagesTheme.ajoutRapide;
+  if(typeof majAmbiance === 'function') majAmbiance();
   if(typeof rendre === 'function' && typeof taches !== 'undefined') rendre();
 }
 
@@ -161,6 +194,16 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') fermerPresent
     else if(m) reglagesTheme.mode = m.dataset.mode;
     else if(g) reglagesTheme.marge = Number(g.dataset.marge);
     else if(p) reglagesTheme.pomodoro = Number(p.dataset.pomodoro);
+    else if(e.target.closest('[data-alarme]')){
+      reglagesTheme.alarme = e.target.closest('[data-alarme]').dataset.alarme;
+      if(typeof jouerAlarme === 'function'){ arreterAlarme(); if(reglagesTheme.alarme !== 'aucune') jouerAlarme(4000); }
+    }
+    else if(e.target.closest('[data-plan]')){
+      reglagesTheme.plan = e.target.closest('[data-plan]').dataset.plan;
+      vibrer(6);
+      const pl = planActif();
+      toast(`Plan du jour : ${pl.g} grande${pl.g > 1 ? 's' : ''}, ${pl.m} moyennes, ${pl.p} petites`);
+    }
     else if(e.target.closest('[data-style-choix]')){
       const s = e.target.closest('[data-style-choix]').dataset.styleChoix;
       if(s === reglagesTheme.style) return;
@@ -183,6 +226,16 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') fermerPresent
     Object.assign(reglagesTheme, nettoyerReglages({ ...reglagesTheme, debut:$('prefDebut').value, fin:$('prefFin').value }));
     if(reglagesTheme.debut + reglagesTheme.fin === avant) toast("La fin doit être après le début", 'alerte');
     enregistrerTheme(); appliquerTheme(); majInfoJournee();
+  }));
+  $('btnTesterAlarme').addEventListener('click', () => {
+    if(reglagesTheme.alarme === 'aucune'){ toast('Alarme désactivée : choisis Réveil ou Carillon'); return; }
+    if(alarmeEnCours()) arreterAlarme(); else jouerAlarme(5000);
+  });
+  // Plan personnalisé : trois nombres (grandes / moyennes / petites), bornés
+  ['G', 'M', 'P'].forEach(k => $('planPerso' + k).addEventListener('change', () => {
+    reglagesTheme.planPerso = { g:$('planPersoG').value, m:$('planPersoM').value, p:$('planPersoP').value };
+    Object.assign(reglagesTheme, nettoyerReglages(reglagesTheme));
+    enregistrerTheme(); appliquerTheme();
   }));
   $('prefVibrations').addEventListener('change', e => {
     reglagesTheme.vibrations = e.target.checked;
@@ -237,7 +290,8 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') fermerPresent
   // Application
   $('btnResetPrefs').addEventListener('click', () => {
     if(!confirm("Remettre l'apparence, le prénom, la journée et les vibrations à leur valeur d'origine ? Tes tâches ne sont pas touchées.")) return;
-    Object.assign(reglagesTheme, nettoyerReglages(null));
+    const liens = reglagesTheme.liens; // les liens YouTube enregistrés sont gardés
+    Object.assign(reglagesTheme, nettoyerReglages(null), { liens });
     enregistrerTheme(); appliquerTheme(); majInfoJournee();
     toast('Réglages réinitialisés');
   });

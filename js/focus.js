@@ -47,6 +47,13 @@ function demarrer(){
   if(!focus || enMarche()) return;
   focus.fin = Date.now() + focus.reste;
   if(focus.phase === 'travail') focus.debutSeg = Date.now();
+  arreterAlarme();
+  preparerAudio(); // autorise l'alarme plus tard (le navigateur exige un toucher)
+  // Notifications : demandées une fois, pour être prévenu même hors de l'appli (ex. sur YouTube)
+  try{ if('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }catch(_){}
+  // Reprise de la musique du téléphone mise en pause par l'alarme
+  const amb = $('ambianceAudio');
+  if(focus.phase === 'travail' && amb.dataset.reprendre){ delete amb.dataset.reprendre; amb.play().catch(() => {}); }
   sauverFocus(); vibrer(8); dessinerFocus();
 }
 function mettrePause(){
@@ -68,7 +75,8 @@ function phaseSuivante(auto){
   focus.fin = null;
   sauverFocus();
   if(auto){
-    vibrer([200, 100, 200]);
+    vibrer([400, 200, 400, 200, 400]);
+    jouerAlarme();
     const msg = focus.phase === 'pause' ? (focus.cycles % 4 === 0 ? 'Quatre cycles : prends une vraie pause (loi d\'Illich).' : 'Pomodoro terminé : 5 minutes de pause.') : 'Pause terminée : on reprend.';
     toast(msg, 'succes');
     try{
@@ -118,13 +126,13 @@ function dessinerFocus(){
 }
 function terminerFocus(){
   const t = tacheFocus();
-  arreterSegment();
+  arreterSegment(); arreterAlarme(); $('ambianceAudio').pause();
   focus = null; ecrireJSON(CLE_FOCUS, null);
   fermerFocus();
   if(t && !t.fait) basculerFait(t);
 }
 function quitterFocus(){
-  arreterSegment();
+  arreterSegment(); arreterAlarme(); $('ambianceAudio').pause();
   focus = null; ecrireJSON(CLE_FOCUS, null);
   fermerFocus();
 }
@@ -139,6 +147,7 @@ function quitterFocus(){
     else if(a === 'terminer') terminerFocus();
     else if(a === 'quitter') quitterFocus();
     else if(a === 'reduire') fermerFocus();
+    else if(a === 'alarme') arreterAlarme();
   });
   // Au retour dans l'appli, le minuteur a continué : on rattrape
   document.addEventListener('visibilitychange', () => { if(!document.hidden && focus && $('overlayFocus').classList.contains('actif')) tick(); });
