@@ -631,6 +631,9 @@ body.change-style .wrap, body.change-style .nav, body.change-style .modal{animat
   11%{transform:rotate(-2deg);}
 }
 @keyframes logo-reflet{ 0%, 12%{transform:translateX(-120%);} 24%, 100%{transform:translateX(120%);} }
+/* Couleurs du défilement chic (css/defilement.css) */
+:root{--bc-fond:var(--papier); --bc-texte:var(--encre); --bc-accent:var(--indigo); --bc-ligne:var(--separateur);}
+
 /* Le logo, seul, sur la ligne des boutons (recherche, réglages) : en haut à gauche */
 .marque-accueil{display:flex; align-items:center;}
 .logo-accueil{width:44px; height:44px;}

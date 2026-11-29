@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/design.css">
 <link rel="stylesheet" href="css/ios.css">
 <link rel="stylesheet" href="css/oneui.css" id="cssOneui">
+<link rel="stylesheet" href="css/defilement.css">
 <script src="js/precoce.js"></script>
 </head>
 <body data-vue="afaire">
@@ -28,7 +29,7 @@
   <!-- En-tête éditorial : micro-date, grand numéro d'index, titre -->
   <header>
     <div class="marque-accueil">
-      <span class="logo-accueil" role="img" aria-label="Tâches"><img src="icons/icon-192.png" alt="" width="48" height="48"></span>
+      <span class="logo-accueil" role="img" aria-label="Tâches"><img src="icons/icon-192.png" alt="" width="48" height="48" data-logo-defil></span>
     </div>
     <div class="entete-txt">
       <p class="micro"><i class="carre"></i><span id="dateJour"></span></p>
@@ -486,5 +487,6 @@
 <script src="js/app.js"></script>
 <script src="js/accueil.js"></script>
 <script src="js/horloge.js"></script>
+<script src="js/defilement.js" data-reveler="#jourHaut > *, #liste > *, #courbe"></script>
 </body>
 </html>

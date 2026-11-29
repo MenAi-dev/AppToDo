@@ -1,6 +1,6 @@
 // Pense à changer ce numéro à chaque modification des fichiers,
 // sinon les anciens fichiers restent servis depuis le cache.
-const CACHE_NAME = 'momo-taches-cache-v47';
+const CACHE_NAME = 'momo-taches-cache-v48';
 const URLS_A_METTRE_EN_CACHE = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const URLS_A_METTRE_EN_CACHE = [
   './css/design.css',
   './css/ios.css',
   './css/oneui.css',
+  './css/defilement.css',
+  './js/defilement.js',
   './fonts/inter-latin.woff2',
   './js/precoce.js',
   './js/helpers.js',

@@ -1,0 +1,51 @@
+/* Défilement « chic » (module commun aux applis Tâches et Budget, avec js/defilement.js).
+   Chaque appli définit 4 couleurs : --bc-fond (fond de page), --bc-texte, --bc-accent, --bc-ligne. */
+
+/* Les ancres et le focus clavier ne passent pas sous la barre compacte */
+html{scroll-padding-top:calc(env(safe-area-inset-top, 0px) + 64px);}
+
+/* ---------- Barre de défilement fine, aux couleurs de l'appli (ordinateur, tablette) ---------- */
+html{scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--bc-accent) 55%, transparent) transparent;}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb, var(--bc-accent) 45%, transparent); border-radius:99px; border:2px solid transparent; background-clip:padding-box;}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb, var(--bc-accent) 75%, transparent);}
+
+/* ---------- Le grand titre s'efface et glisse moins vite que la page ---------- */
+header{
+  opacity:calc(1 - var(--defil, 0) * 0.9);
+  transform:translateY(calc(var(--defil, 0) * 26px)) scale(calc(1 - var(--defil, 0) * 0.04));
+  transform-origin:left bottom;
+  will-change:opacity, transform;
+}
+
+/* ---------- Barre compacte floutée (apparaît quand le titre sort de l'écran) ---------- */
+.barre-compacte{
+  position:fixed; z-index:45; top:0; left:0; right:0;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:calc(env(safe-area-inset-top, 0px) + 10px) 48px 11px;
+  border:0; border-bottom:0.5px solid var(--bc-ligne);
+  background:color-mix(in srgb, var(--bc-fond) 72%, transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(22px); backdrop-filter:saturate(180%) blur(22px);
+  color:var(--bc-texte); font:inherit; font-size:1rem; font-weight:650; letter-spacing:-0.01em;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transform:translateY(-105%); opacity:0; pointer-events:none;
+  transition:transform .42s cubic-bezier(.2, .85, .25, 1), opacity .3s ease;
+}
+html.defile .barre-compacte{transform:none; opacity:1; pointer-events:auto;}
+.barre-compacte img{width:26px; height:26px; border-radius:24%; flex:none; box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+.bc-titre{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.bc-haut{position:absolute; right:16px; bottom:12px; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; opacity:.45;
+  transition:transform .3s ease, opacity .3s ease;}
+.barre-compacte:active .bc-haut{transform:translateY(-3px); opacity:.9;}
+/* Pas de barre pendant l'écran de bienvenue ou le verrouillage */
+html.avec-splash .barre-compacte, html.verrouille .barre-compacte{display:none;}
+
+/* ---------- Blocs qui apparaissent en glissant ---------- */
+.rv{opacity:0; transform:translateY(26px) scale(0.975);}
+.rv.rv-vu{opacity:1; transform:none; transition:opacity .6s ease, transform .75s cubic-bezier(.16, 1, .3, 1);}
+
+@media (prefers-reduced-motion: reduce){
+  header{opacity:1; transform:none;}
+  .barre-compacte{transition:opacity .2s ease;}
+}
